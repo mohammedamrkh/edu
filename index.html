@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBuilder - Visual Code Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+            <div class="logo">EduBuilder</div>
+            <div class="actions">
+                <button id="clear-btn" class="btn secondary">Clear Canvas</button>
+                <button id="export-btn" class="btn primary">Export Code</button>
+            </div>
+        </header>
+
+        <div class="main-workspace">
+            <!-- Left Sidebar (Tools Palette) -->
+            <aside class="sidebar left-sidebar">
+                <h3 class="panel-title">Elements</h3>
+                <div class="tools-accordion">
+                    <!-- Layout -->
+                    <details open>
+                        <summary>Layout</summary>
+                        <div class="tools-grid">
+                            <div class="tool-item" draggable="true" data-type="div"><span>div</span></div>
+                            <div class="tool-item" draggable="true" data-type="section"><span>section</span></div>
+                            <div class="tool-item" draggable="true" data-type="article"><span>article</span></div>
+                            <div class="tool-item" draggable="true" data-type="header"><span>header</span></div>
+                            <div class="tool-item" draggable="true" data-type="footer"><span>footer</span></div>
+                            <div class="tool-item" draggable="true" data-type="nav"><span>nav</span></div>
+                            <div class="tool-item" draggable="true" data-type="span"><span>span</span></div>
+                        </div>
+                    </details>
+                    
+                    <!-- Typography -->
+                    <details open>
+                        <summary>Typography</summary>
+                        <div class="tools-grid">
+                            <div class="tool-item" draggable="true" data-type="h1"><span>h1</span></div>
+                            <div class="tool-item" draggable="true" data-type="h2"><span>h2</span></div>
+                            <div class="tool-item" draggable="true" data-type="h3"><span>h3</span></div>
+                            <div class="tool-item" draggable="true" data-type="p"><span>p</span></div>
+                            <div class="tool-item" draggable="true" data-type="blockquote"><span>blockquote</span></div>
+                            <div class="tool-item" draggable="true" data-type="ul"><span>ul</span></div>
+                            <div class="tool-item" draggable="true" data-type="li"><span>li</span></div>
+                        </div>
+                    </details>
+
+                    <!-- Forms -->
+                    <details open>
+                        <summary>Forms</summary>
+                        <div class="tools-grid">
+                            <div class="tool-item" draggable="true" data-type="form"><span>form</span></div>
+                            <div class="tool-item" draggable="true" data-type="input"><span>input</span></div>
+                            <div class="tool-item" draggable="true" data-type="textarea"><span>textarea</span></div>
+                            <div class="tool-item" draggable="true" data-type="button"><span>button</span></div>
+                            <div class="tool-item" draggable="true" data-type="select"><span>select</span></div>
+                            <div class="tool-item" draggable="true" data-type="label"><span>label</span></div>
+                        </div>
+                    </details>
+
+                    <!-- Media -->
+                    <details open>
+                        <summary>Media & Misc</summary>
+                        <div class="tools-grid">
+                            <div class="tool-item" draggable="true" data-type="img"><span>img</span></div>
+                            <div class="tool-item" draggable="true" data-type="video"><span>video</span></div>
+                            <div class="tool-item" draggable="true" data-type="a"><span>a (link)</span></div>
+                            <div class="tool-item" data-type="pencil" id="pencil-tool" style="cursor: pointer; background: rgba(99, 102, 241, 0.2); border-color: #6366f1;"><span>✎ Draw (Toggle)</span></div>
+                        </div>
+                    </details>
+                </div>
+            </aside>
+
+            <!-- Center Canvas -->
+            <main class="canvas-container">
+                <canvas id="drawing-layer"></canvas>
+                <div id="canvas" class="canvas">
+                    <!-- Dropped elements go here -->
+                </div>
+            </main>
+
+            <!-- Right Sidebar (Properties Panel) -->
+            <aside class="sidebar right-sidebar">
+                <h3 class="panel-title">Properties</h3>
+                
+                <!-- Edu Helper Panel -->
+                <div id="edu-helper" class="edu-helper" style="display: none;">
+                    <h4><span id="edu-tag"></span> Element</h4>
+                    <p id="edu-desc">Description goes here</p>
+                </div>
+
+                <div id="properties-panel" class="properties-panel">
+                    <div class="no-selection-msg">Select an element to edit properties</div>
+                    
+                    <div class="properties-form" style="display: none;">
+                        <h4 class="prop-section-title">Content</h4>
+                        <div class="prop-group">
+                            <label>Text Content</label>
+                            <input type="text" id="prop-text" placeholder="Element text">
+                        </div>
+                        <!-- Image/Video/Link Source specific -->
+                        <div class="prop-group" id="prop-src-group" style="display: none;">
+                            <label id="prop-src-label">Source (URL)</label>
+                            <input type="text" id="prop-src" placeholder="https://...">
+                        </div>
+                        
+                        <h4 class="prop-section-title">Layout</h4>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>Display</label>
+                                <select id="prop-display" class="prop-select">
+                                    <option value="block">Block</option>
+                                    <option value="inline">Inline</option>
+                                    <option value="inline-block">Inline-Block</option>
+                                    <option value="flex">Flex</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>X Pos</label>
+                                <input type="number" id="prop-x">
+                            </div>
+                            <div class="prop-group">
+                                <label>Y Pos</label>
+                                <input type="number" id="prop-y">
+                            </div>
+                        </div>
+
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>Width</label>
+                                <input type="text" id="prop-width" placeholder="auto">
+                            </div>
+                            <div class="prop-group">
+                                <label>Height</label>
+                                <input type="text" id="prop-height" placeholder="auto">
+                            </div>
+                        </div>
+
+                        <h4 class="prop-section-title">Spacing</h4>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>Margin</label>
+                                <input type="text" id="prop-margin" placeholder="0px">
+                            </div>
+                            <div class="prop-group">
+                                <label>Padding</label>
+                                <input type="text" id="prop-padding" placeholder="0px">
+                            </div>
+                        </div>
+
+                        <h4 class="prop-section-title">Appearance</h4>
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>Background</label>
+                                <input type="color" id="prop-bg-color" value="#ffffff">
+                            </div>
+                            <div class="prop-group">
+                                <label>Text Color</label>
+                                <input type="color" id="prop-color" value="#000000">
+                            </div>
+                        </div>
+                        
+                        <div class="prop-row">
+                            <div class="prop-group">
+                                <label>Font Size</label>
+                                <input type="text" id="prop-font-size" placeholder="16px">
+                            </div>
+                            <div class="prop-group">
+                                <label>Border Radius</label>
+                                <input type="text" id="prop-border-radius" placeholder="0px">
+                            </div>
+                        </div>
+                        
+                        <button id="delete-btn" class="btn danger full-width" style="margin-top: 20px;">Delete Element</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+    
+    <!-- Code Export Modal -->
+    <div id="export-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Generated Code</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="code-blocks">
+                <h3>HTML</h3>
+                <pre><code id="export-html"></code></pre>
+                <h3>CSS</h3>
+                <pre><code id="export-css"></code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
